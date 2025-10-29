@@ -1,0 +1,121 @@
+{% load static %}
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}NagoyaMeshi{% endblock %}</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+      rel="stylesheet" 
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
+      crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'restaurants/styles.css' %}" />
+  <!-- Font Awesome（CDN） -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- Tailwind CDN 読み込み（開発・学習用） -->
+  <!-- <script src="https://cdn.tailwindcss.com"></script> -->
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="logo"><a href="{% url 'restaurants:index' %}">NagoyaMeshi</a></h1>
+    
+    <!-- ハンバーガーボタン -->
+    <button class="menu-toggle" aria-label="メニューを開く"
+            aria-expanded="false" aria-controls="global-nav">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <nav id="global-nav" class="nav">
+      <a href="{% url 'restaurants:index' %}"><i class="fa-solid fa-house"></i> トップ</a>
+
+      {% if request.user.is_authenticated %}
+        <span class="nav-user"><i class="fa-solid fa-user"></i>
+          ようこそ
+          {% if request.user.profile.display_name %}
+            {{ request.user.profile.display_name }}
+          {% elif request.user.last_name or request.user.first_name %}
+            {{ request.user.last_name }} {{ request.user.first_name }}
+          {% else %}
+            {{ request.user.username }}
+          {% endif %}
+          さん
+        </span>
+        <a href="{% url 'favorites:mine' %}">お気に入り</a>
+        <a href="{% url 'reservations:my_list' %}">予約一覧</a>
+        <a href="{% url 'accounts:profile_view' %}">
+          <i class="fa-solid fa-id-card"></i> マイページ
+        </a>
+        <a href="{% url 'logout' %}">
+          <i class="fa-solid fa-right-from-bracket"></i> ログアウト
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}?next={{ request.path }}"><i class="fa-solid fa-right-to-bracket"></i> ログイン</a>
+        <a href="{% url 'accounts:signup' %}" class="text-primary fw-bold">会員登録</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <!-- 画面全体を覆う半透明グレー（メニュー表示時のみ可視化） -->
+  <div class="menu-backdrop" hidden></div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggleBtn  = document.querySelector(".menu-toggle");
+    const nav        = document.querySelector(".nav");
+    const backdrop   = document.querySelector(".menu-backdrop");
+
+    const openMenu = () => {
+      nav.classList.add("open");
+      backdrop.hidden = false;          // 要素を表示対象に
+      backdrop.classList.add("show");   // フェードイン
+      document.body.classList.add("nav-open");  // 背面スクロール抑止
+      toggleBtn.setAttribute("aria-expanded", "true");
+    };
+
+    const closeMenu = () => {
+      nav.classList.remove("open");
+      backdrop.classList.remove("show");         // フェードアウト
+      document.body.classList.remove("nav-open");
+      toggleBtn.setAttribute("aria-expanded", "false");
+      // CSSのフェードが終わってから hidden を付ける
+      setTimeout(() => {
+        if (!nav.classList.contains("open")) backdrop.hidden = true;
+      }, 200);
+    };
+
+    toggleBtn.addEventListener("click", () => {
+      nav.classList.contains("open") ? closeMenu() : openMenu();
+    });
+
+    // オーバーレイをクリックすると閉じる
+    backdrop.addEventListener("click", closeMenu);
+
+    // PC幅へ広げた時に状態をリセット（開きっぱなし防止）
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 768) closeMenu();
+    });
+  });
+  </script>
+
+  <!--メッセージがあれば表示-->
+  {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} mb-2" role="alert">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">© {{ now|date:"Y" }} NagoyaMeshi</footer>
+  <!-- Bootstrap JS（必要になった時用。モーダルやドロップダウン等で使う） -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" 
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" 
+    crossorigin="anonymous"></script>
+</body>
+</html>

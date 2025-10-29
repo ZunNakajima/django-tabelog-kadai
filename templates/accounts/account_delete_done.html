@@ -1,0 +1,8 @@
+{# templates\accounts\account_delete_done.html #}
+
+{% extends "base.html" %}
+{% block content %}
+<h2>退会手続きが完了しました</h2>
+<p>ご利用ありがとうございました。またのご利用をお待ちしています。</p>
+<a href="{% url 'restaurants:index' %}" class="btn btn-primary">トップへ戻る</a>
+{% endblock %}

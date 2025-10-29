@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}ログアウトしました | NagoyaMeshi{% endblock %}
+
+{% block content %}
+  <section class="logout-thanks" style="max-width:680px;margin:32px auto;">
+    <h2>ご利用ありがとうございました。</h2>
+    <p>10秒後にトップページへ戻ります。</p>
+    <p>
+      ページが自動的に切り替わらない場合は
+      <a href="{% url 'restaurants:index' %}">ここをクリック</a>してください。
+    </p>
+  </section>
+
+  {# 10秒後にトップへ（二重に効くよう meta と JS の両方を用意） #}
+  <meta http-equiv="refresh" content="10;url={% url 'restaurants:index' %}">
+  <script>
+    setTimeout(function () {
+      window.location.href = "{% url 'restaurants:index' %}";
+    }, 10000);
+  </script>
+{% endblock %}

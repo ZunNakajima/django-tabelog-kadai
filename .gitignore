@@ -1,0 +1,40 @@
+# === Python / Django ===
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.log
+
+# === Django files ===
+db.sqlite3
+.env
+.env.*
+*.secret
+*.bak
+
+# === Virtual environments ===
+myvenv/
+venv/
+
+# === Static & media ===
+media/
+staticfiles/
+
+# === IDE / Editors ===
+.vscode/
+.idea/
+*.code-workspace
+
+# === OS files ===
+.DS_Store
+Thumbs.db
+
+# === Jupyter ===
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# === Archives / Installers ===
+stripe_*_windows_*.exe
+*.zip
+*.7z
+*.tar
+*.gz

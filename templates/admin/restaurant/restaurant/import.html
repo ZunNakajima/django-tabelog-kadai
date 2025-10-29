@@ -1,0 +1,20 @@
+{# templates/admin/restaurante/category/import.html #}
+{% extends "admin/import_export/import.html" %}
+
+{% block content %}
+  {{ block.super }}
+  <div class="module aligned" style="margin-top: 1.5rem">
+    <h2>店舗データインポート用データ作成ガイド</h2>
+    <ul>
+      <li><strong>必須列</strong>：name, address, categories</li>
+      <li><strong>照合キー</strong>：name + address</li>
+      <li><strong>is_published(公開/非公開)</strong>：1/0 で記載</li>
+      <li><strong>削除の指示</strong>：列「delete」に <code>1</code> を入力（空欄は新規/更新）</li>
+    </ul>
+    <p>
+      ※ エクスポートと同じ列構成でそのままインポートできます。<br>
+      ※ nameを変更せず、addressを変更してしまうと、取込エラーとなります。住所を変更したい場合は、画面から変更してください。<br>
+      ※ 削除は <code>delete=1</code> の行のみ対象（Dry Runで事前確認可）。<br>
+    </p>
+  </div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{# templates/admin/restaurante/category/import.html #}
+{% extends "admin/import_export/import.html" %}
+
+{% block content %}
+  {{ block.super }}
+  <div class="module aligned" style="margin-top: 1.5rem">
+    <h2>営業時間データインポート用データ作成ガイド</h2>
+    <ul>
+      <li><strong>必須列</strong>：restaurant, weekday </li>
+      <li><strong>照合キー</strong>：restaurant + weekday</li>
+      <li><strong>is_closed(営業日/お休み)</strong>：1/0 で記載</li>
+      <li><strong>削除の指示</strong>：列「delete」に <code>1</code> を入力（空欄は新規/更新）</li>
+    </ul>
+    <p>
+      ※ エクスポートと同じ列構成でそのままインポートできます。<br>
+      ※ 曜日は月,火,水,木,金,土,日で記載してください。<br>
+      ※ 削除は <code>delete=1</code> の行のみ対象（Dry Runで事前確認可）。<br>
+    </p>
+  </div>
+{% endblock %}

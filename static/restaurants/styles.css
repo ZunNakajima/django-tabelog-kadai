@@ -1,0 +1,416 @@
+/* nagoyameshi\static\restaurants\styles.css */
+
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif; 
+}
+
+body {
+  margin: 0;
+  background: #fafafa;
+  color: #222;
+}
+
+/*ヘッダー*/
+.site-header {
+  display:flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.site-header .logo a {
+  text-decoration: none;
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: purple;
+}
+
+/* --- ハンバーガーメニュー対応 --- */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #333;
+  cursor: pointer;
+}
+
+.site-header .nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.site-header .nav a,
+.site-header .nav .nav-user {
+  text-decoration: none;
+  color: #333;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.site-header .nav a:hover {
+  background-color: #f0f0f0;
+}
+
+/* 「ようこそ ○○ さん」は hoverしない静的表示 */
+.site-header .nav .nav-user {
+  cursor: default;
+  font-weight: 500;
+  color: #555;
+}
+
+/*フッター*/
+.site-footer {
+  background: #fff;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  border-top: 1px solid #eee;
+  border-bottom: none;
+  margin-top: 40px;
+}
+
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* index.html */
+.hero {
+  margin: 8px 0 24px;
+}
+
+/* ページタイトル中央寄せ */
+.page-title {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 20px 0 30px;
+  color: #007bff;
+  line-height: 1.4;
+}
+
+/*検索機能のエリア*/
+
+  /* 検索フォーム縦並び */
+.search-form {
+  display: block;
+  margin-bottom: 20px;
+}
+
+/* 検索見出し（カテゴリを選択 / キーワードを選択） */
+.search-heading {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+}
+
+  /* カテゴリ・タグをクリック切替用にデザイン */
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-label {
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  background: #f9f9f9;
+  user-select: none;
+  transition: all 0.2s;
+}
+
+.filter-label.active {
+  background: #66B2FF; /* ライトブルー */
+  color: white;
+  border-color: #3399ff;
+}
+
+/* 検索ボタン中央寄せ＆大きめ */
+.search-submit {
+  text-align: center;
+  margin-top: 20px;
+}
+.search-submit .btn {
+  font-size: 1.2rem;
+  padding: 12px 40px;
+  border-radius: 30px;
+}
+
+/* 全ON/全OFFボタン中央寄せ */
+.toggle-buttons {
+  text-align: center;
+  margin-bottom: 10px;
+}
+.toggle-buttons .btn {
+  margin: 0 5px;
+  padding: 6px 16px;
+  font-size: 1rem;
+}
+
+/* カテゴリ・キーワードラベルを目立たせる */
+.filter-label {
+  cursor: pointer;
+  padding: 6px 14px;
+  border: 1px solid #bbb;
+  border-radius: 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  background: #f5f5f5;
+  transition: all 0.2s;
+}
+
+.filter-label.active {
+  background: #007bff;
+  color: #fff;
+  border-color: #0056b3;
+}
+
+/* セクション間の余白 */
+.search-section {
+  margin-bottom: 32px; /* 領域ごとの余白 */
+}
+
+/*店舗一覧*/
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 30px; overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0,0,0,.03);
+  position: relative;
+}
+
+  /* ホバーやフォーカス時の視覚フィードバック（お好みで） */
+.card:hover,
+.card:focus-within {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+  transform: translateY(-5px);
+  transition: box-shadow 0.5s, transform 0.5s;
+}
+
+.card-img-top {
+  border-top-left-radius: 30px;
+  border-top-right-radius: 30px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover; 
+}
+
+.card-thumb img { 
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+.card-body {
+  padding: 12px;
+}
+
+/* お気に入り登録用のハートマーク */
+.btn-fav-on {
+  color: #ff6666;          /* ライトコーラル */
+}
+.btn-fav-on:hover {
+  color: #ff3333;
+  transform: scale(1.4);
+  transition: 0.2s;
+}
+
+.btn-fav-off {
+  color: #888;             /* グレー */
+}
+.btn-fav-off:hover {
+  color: #555;
+  transform: scale(1.4);
+  transition: 0.2s;
+}
+
+/* カードタイトル */
+.card-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.chip {
+  background: #f0f0f0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .8rem;
+}
+
+.chip--tag {
+  background: #e9f3ff;
+}
+
+.card-address, .card-hours {
+  margin: 0 0 4px;
+  color: #555;
+  font-size: .9rem;
+}
+
+.card-description {
+  margin: 0 0 4px;
+  color:black;
+  font-size: 1.1rem;
+}
+
+  /* クリック範囲を全面に広げる透明リンク */
+.card-link-overlay {
+  position: absolute;
+  inset: 0;           /* top/right/bottom/left: 0 の省略 */
+  z-index: 10;        /* z-indexの調整 */
+  display: block;
+  text-indent: -9999px; /* 画面表示は消し、aria-label だけ読み上げ */
+}
+
+/* キーボード操作でフォーカスが当たった時の枠 */
+.card-link-overlay:focus-visible {
+  outline: 3px solid #2563eb;   /* 任意のアクセント色 */
+  outline-offset: -3px;
+}
+
+/* お気に入りエリアのz-indexをあげてクリックできるようにする */
+.favorite-toggle-form button {
+  position: relative;
+  z-index: 20;   /* リンクより上にする */
+  pointer-events: auto; /* 明示的に有効化 */
+}
+
+/* 無料会員の「♡ マイページへ」ボタンも前面に */
+.card .btn-outline-secondary {
+  position: relative;
+  z-index: 20;       /* 店舗リンクより上 */
+  pointer-events: auto;
+}
+
+/* 予約フォームの幅を控えめに */
+.reservation-form-narrow { max-width: 420px; }  /* お好みで 360〜480px 程度に調整可 */
+
+/* 予約一覧の小さな調整 */
+.reservation-list .card { border-radius: 14px; }
+.reservation-list .card + .card { margin-top: 12px; }
+
+  /* 店舗詳細：右カラムをstickyにする（md以上） */
+@media (min-width: 768px) {
+  .restaurant-hero .col-sticky {
+    position: sticky;
+    top: 1rem;        /* 画面上からの余白 */
+    align-self: start;/* Bootstrapの行高揃えの影響を受けにくくする */
+    z-index: 1020;
+  }
+  /* このページのsticky列内では、.cardのrelative指定を無効化して干渉を断つ */
+  .restaurant-hero .col-sticky .card {
+    position: static;
+  }
+}
+
+/*■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■*/
+/*■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■*/
+
+/* スマホ用ナビゲーション（ハンバーガー対応） */
+@media (max-width: 768px) {
+
+  /* ハンバーガーボタンの表示 */
+  .menu-toggle {
+    display: block;
+  }
+
+  /* ヘッダーを前面に出す（オーバーレイとの重なり制御） */
+  .site-header {
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1001;
+  }
+
+  /* ドロップダウンになるナビ本体：初期は非表示状態 */
+  .site-header .nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: .5rem 0;
+
+    /* ▼スライド＋フェードアニメーション */
+    transform: translateY(-180px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.5s ease, opacity 0.5s ease;
+  }
+
+  .site-header .nav.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .site-header .nav a,
+  .site-header .nav .nav-user {
+    padding: .75rem 1rem;
+    border-radius: 0;
+  }
+
+  /* 画面全体の半透明グレー */
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s ease, visibility .2s ease;
+    z-index: 1000; /* ヘッダーの一つ下に配置 */
+  }
+
+  .menu-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* メニュー展開中は背面スクロールを止める */
+  body.nav-open {
+    overflow: hidden;
+  }
+}
+
+/*デバック用*/
+.container-debug {
+  display:flex;
+  align-items: center;
+}
+
+.container-debug > div {
+  width: 50%;
+}
+
+.container-debug > div > img {
+  width: 100%;
+}
+/*デバック用*/

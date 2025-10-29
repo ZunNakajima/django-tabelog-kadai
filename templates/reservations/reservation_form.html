@@ -1,0 +1,189 @@
+{# templates\reservations\reservation_form.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-4">
+  <h2>予約{% if object %}の変更{% else %}の作成{% endif %}</h2>
+  {% if restaurant %}<p>店舗：{{ restaurant.name }}</p>{% endif %}
+
+  <!-- ▼ 追加：曜日ごとの営業時間テーブル -->
+  <div class="mb-4">
+    <h5 class="mb-2">曜日ごとの営業時間</h5>
+    <table class="table table-sm align-middle w-auto">
+      <thead>
+        <tr>
+          <th class="px-3">曜日</th>
+          <th class="px-3">営業時間</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bh in bizhours %}
+          <tr>
+            <td class="px-3">{{ bh.get_weekday_display }}</td>
+            <td class="px-3">
+              {% if bh.is_closed %}
+                定休日
+              {% else %}
+                {{ bh.open_time|time:"H:i" }}〜{% if bh.close_time < bh.open_time %}翌{% endif %}{{ bh.close_time|time:"H:i" }}
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="2" class="text-muted">営業時間の登録がありません。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 予約フォーム -->
+  <div class="reservation-form-narrow">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="mb-3">
+        {{ form.date.label_tag }}{{ form.date }}
+        {% for e in form.date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.time.label_tag }}{{ form.time }}
+        {% for e in form.time.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.party_size.label_tag }}{{ form.party_size }}
+        {% for e in form.party_size.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.memo.label_tag }}{{ form.memo }}
+        {% for e in form.memo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+
+      <button class="btn btn-primary" type="submit">保存</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // 店舗の曜日別営業時間をテンプレからJSへ（0=月 … 6=日）
+  {% if restaurant.business_hours.all %}
+  const HOURS = {
+    {% for bh in restaurant.business_hours.all %}
+      "{{ bh.weekday }}": {
+        closed: {% if bh.is_closed %}true{% else %}false{% endif %},
+        open: {% if bh.open_time %}"{{ bh.open_time|time:'H:i' }}"{% else %}null{% endif %},
+        close:{% if bh.close_time %}"{{ bh.close_time|time:'H:i' }}"{% else %}null{% endif %}
+      }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+  {% else %}
+  const HOURS = {};
+  {% endif %}
+
+  // 15分刻み生成（open <= t <= close）。close <= open は日跨ぎとして扱う
+  function makeSlots(openStr, closeStr) {
+    if (!openStr || !closeStr) return [];
+    const slots = [];
+    const [oh, om] = openStr.split(':').map(Number);
+    const [ch, cm] = closeStr.split(':').map(Number);
+    const open = new Date(2000,1,1, oh, om, 0, 0);
+    let close = new Date(2000,1,1, ch, cm, 0, 0);
+    if (close <= open) close.setDate(close.getDate() + 1);
+    for (let t = new Date(open); t <= close; t.setMinutes(t.getMinutes()+15)) {
+      const hh = String(t.getHours()).padStart(2,'0');
+      const mm = String(t.getMinutes()).padStart(2,'0');
+      slots.push(`${hh}:${mm}`);
+    }
+    return slots;
+  }
+
+    function rebuildTimeOptions(weekday) {
+    const timeSel = document.getElementById("id_time");
+    timeSel.innerHTML = "";
+
+    const h = HOURS[String(weekday)];
+    if (!h || h.closed || !h.open || !h.close) {
+      const opt = new Option("営業時間外/定休日のため選択不可", "", true, true);
+      opt.disabled = true;
+      timeSel.add(opt);
+      timeSel.disabled = true;
+      return;
+    }
+
+    timeSel.disabled = false;
+    const slots = makeSlots(h.open, h.close);
+
+    // ここから当日だけ 2時間ルールを適用
+    const now = new Date();
+    const dateEl = document.getElementById("id_date");
+    const selDate = dateEl.value ? new Date(dateEl.value + "T00:00:00") : null;
+
+    if (selDate &&
+        selDate.getFullYear() === now.getFullYear() &&
+        selDate.getMonth() === now.getMonth() &&
+        selDate.getDate() === now.getDate()) {
+
+      const cutoff = new Date(now.getTime() + 2 * 60 * 60 * 1000);
+
+      // +2h が翌日に跨ぐ → 本日予約不可のメッセージを表示して終了
+      if (cutoff.getDate() !== now.getDate()) {
+        timeSel.innerHTML = "";
+        const opt = new Option("本日は予約できません（現在から2時間後は翌日）", "", true, true);
+        opt.disabled = true;
+        timeSel.add(opt);
+        timeSel.disabled = true;
+        return;
+      }
+
+      // 15分刻みに“切り上げ”
+      const m = cutoff.getMinutes();
+      const add = (m % 15 === 0) ? 0 : (15 - (m % 15));
+      cutoff.setMinutes(m + add, 0, 0);
+
+      const cutoffStr =
+        `${String(cutoff.getHours()).padStart(2,'0')}:${String(cutoff.getMinutes()).padStart(2,'0')}`;
+
+      // cutoff より前を除外
+      while (slots.length && slots[0] < cutoffStr) slots.shift();
+
+      // 当日側フィルタで全滅したらメッセージ
+      if (!slots.length) {
+        timeSel.innerHTML = "";
+        const opt = new Option("本日は営業時間終了のため選択できません", "", true, true);
+        opt.disabled = true;
+        timeSel.add(opt);
+        timeSel.disabled = true;
+        return;
+      }
+    }
+
+    // 当日・当日以外どちらでも最終的にここで描画
+    for (const s of slots) {
+      timeSel.add(new Option(s, s));
+    }
+  }
+
+  function onDateChange() {
+    const el = document.getElementById("id_date");
+    if (!el.value) return;
+    const d = new Date(el.value + "T00:00:00");
+    // JS: 日曜=0 → 月曜=0 へ変換
+    const weekday = (d.getDay() + 6) % 7;
+    rebuildTimeOptions(weekday);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const dateEl = document.getElementById("id_date");
+    // きょう以降だけ選択可
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const dd = String(today.getDate()).padStart(2,'0');
+    dateEl.min = `${yyyy}-${mm}-${dd}`;
+
+    dateEl.addEventListener("change", onDateChange);
+    if (dateEl.value) onDateChange();
+  });
+</script>
+
+{% endblock %}

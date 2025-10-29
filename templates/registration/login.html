@@ -1,0 +1,48 @@
+{# templates\registration\login.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ログイン | NagoyaMeshi{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 500px;">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h1 class="h4 fw-bold text-center mb-4">ログイン</h1>
+
+      {% if form.errors %}
+        <div class="alert alert-danger">ユーザー名またはパスワードが正しくありません。</div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="id_username" class="form-label">ユーザー名</label>
+          <input type="text" name="username" autofocus
+            class="form-control {% if form.username.errors %}is-invalid{% endif %}"
+            id="id_username" required>
+        </div>
+        <div class="mb-3">
+          <label for="id_password" class="form-label">パスワード</label>
+          <input type="password" name="password"
+            class="form-control {% if form.password.errors %}is-invalid{% endif %}"
+            id="id_password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2">ログイン</button>
+      </form>
+
+      <div class="text-center mt-3">
+        <a href="{% url 'password_reset' %}" class="small text-muted">パスワードをお忘れですか？</a>
+      </div>
+
+      <hr>
+      <div class="text-center">
+        <p class="small text-muted mb-1">アカウントをお持ちでない方</p>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-outline-primary btn-sm">
+          会員登録はこちら
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

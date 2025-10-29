@@ -1,0 +1,12 @@
+{{ display_name }} 様
+
+NagoyaMeshi をご利用いただきありがとうございました。
+アカウントの退会手続きが完了しました。
+
+・ログイン：できません（退会済み）
+・サブスクリプション：{{ subscription_text }}{% if current_period_end %}
+（最終利用日：{{ current_period_end|date:"Y年n月j日 H:i" }}）{% endif %}
+
+またのご利用を心よりお待ちしております。
+
+NagoyaMeshi 運営

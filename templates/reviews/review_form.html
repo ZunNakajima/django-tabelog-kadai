@@ -1,0 +1,62 @@
+{# templates/reviews/review_form.html #}
+{% extends "base.html" %}
+
+{% block title %}レビュー投稿 | {{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 720px;">
+  <nav class="mb-3">
+    <!--店舗詳細に戻るためのリンク。URLは restaurants:detail の名前付きURLを使用。-->
+    <a href="{% url 'restaurants:detail' pk=restaurant.id %}" class="text-decoration-none">← {{ restaurant.name }} に戻る</a>
+  </nav>
+
+  <h1 class="h4 fw-bold mb-3">レビューを投稿</h1>
+
+  <!-- novalidate：ブラウザのネイティブバリデーション（HTML5の必須チェック等）を無効化し、サーバ側のエラーメッセージを優先して表示。-->
+  <!-- formタグにaction 属性が指定されてない場合、現在表示中のURLにPOSTされる。-->
+  
+  <form method="post" novalidate>
+    <!-- CSRF対策。Djangoの標準セキュリティで必須。 -->
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label">評価（★1〜5）</label>
+      {{ form.rating }}
+      <!-- rating（Select）：choices 付き。1〜5以外は弾かれます。 -->
+      {% if form.rating.errors %}<div class="text-danger small">{{ form.rating.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">タイトル</label>
+      {{ form.title }}
+      <!-- title（TextInput）：blank=True のため未入力可。 -->
+      {% if form.title.errors %}<div class="text-danger small">{{ form.title.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">本文</label>
+      {{ form.body }}
+      <!-- body（Textarea）：必須。空なら form.body.errors が出ます。 -->
+      {% if form.body.errors %}<div class="text-danger small">{{ form.body.errors.0 }}</div>{% endif %}
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">訪問日</label>
+        {{ form.visited_at }}
+        {% if form.visited_at.errors %}<div class="text-danger small">{{ form.visited_at.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">価格帯</label>
+        {{ form.price_range }}
+        {% if form.price_range.errors %}<div class="text-danger small">{{ form.price_range.errors.0 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn btn-primary">投稿する</button>
+      <a class="btn btn-outline-secondary" href="{% url 'restaurants:detail' pk=restaurant.id %}">キャンセル</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

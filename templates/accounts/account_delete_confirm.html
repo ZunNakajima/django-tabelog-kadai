@@ -1,0 +1,21 @@
+{# templates\accounts\account_delete_confirm.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<h2>アカウントの登録解除（退会）</h2>
+<p>退会するとログインできなくなります。有料会員のサブスクリプションは即時にキャンセルされます。</p>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="form-group">
+    <label for="id_password">{{ form.password.label }}</label>
+    {{ form.password }}
+    {% if form.password.help_text %}<small>{{ form.password.help_text }}</small>{% endif %}
+    {% for err in form.password.errors %}<div class="error">{{ err }}</div>{% endfor %}
+  </div>
+  <br>
+  <button type="submit" class="btn btn-danger">退会する</button>
+  <a href="{% url 'accounts:profile_view' %}" class="btn btn-secondary">キャンセル</a>
+</form>
+{% endblock %}

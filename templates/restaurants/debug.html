@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %} 
+
+{% block title %}デバック用 | NagoyaMeshi{% endblock %}
+{% block content %}
+<section>
+  <h1>Debug Page</h1>
+
+  <h2>context 全体</h2>
+  <pre>{{ context }}</pre>
+
+  <h2>restaurants の QuerySet 表示</h2>
+  <pre>{{ restaurants }}</pre>
+
+    <h2>request の基本情報</h2>
+    <ul>
+      <li>メソッド: {{ request.method }}</li><!--よく使う-->
+      <li>パス: {{ request.path }}</li><!--よく使う-->
+      <li>フルパス: {{ request.get_full_path }}</li><!--よく使う-->
+      <li>フルURL: {{ request.build_absolute_uri }}</li><!--よく使う-->
+      <li>HTTPS?: {{ request.is_secure }}</li>
+      <li>ユーザー: 
+        {% if request.user.is_authenticated %}
+          {{ request.user }}（ログイン？：{{request.user.is_authenticated}}）
+        {% else %}
+          匿名ユーザー（ログイン？：{{request.user.is_authenticated}}）
+        {% endif %}
+      </li>
+    </ul>
+
+    <h2>GET クエリ</h2>
+    <p>生のクエリ: {{ request.META.QUERY_STRING }}</p>
+    <p>q の値: {{ request.GET.q }}</p><!--よく使う-->
+    <p>クエリ全体（URLエンコード済）: {{ request.GET.urlencode }}</p><!--よく使う-->
+
+    <h2>ヘッダ（抜粋）</h2>
+    <ul>
+      <li>User-Agent: {{ request.META.HTTP_USER_AGENT }}</li>
+      <li>Referer: {{ request.META.HTTP_REFERER }}</li>
+    </ul>
+
+
+    <h2>レコード指定</h2>
+  {% with r=restaurants.3 %}
+    {% if r %}
+      <div class="container-debug">
+        <div>
+          <ul>
+            <li>ID:{{ r.id }}</li>
+            <li>名前:{{ r.name }}</li>
+            <li>カテゴリー:
+              {% for c in r.categories.all %}
+                {{ c }}{% if not forloop.last %},{% endif %}
+              {% empty %}
+              なし
+              {% endfor %}
+            </li>
+            <li>キーワード:
+              {% for t in r.tags.all %}
+                {{ t }},{% if not forloop.last %},{% endif %}
+              {% empty %}
+              なし
+              {% endfor %} 
+            </li>
+            <li>住所:{{ r.address }}</li>
+            <li>電話番号:{{ r.phone }}</li>
+            <li>URL:{{ r.website }}</li>
+            <li>作成日時:{{ r.created_at }}</li>
+            <li>更新日時:{{ r.updated_at }}</li>
+          </ul>
+        </div>
+        <div>
+          <img src="{{ r.main_image.url }}">
+        </div>
+      </div>
+      
+    {% else %}
+      <p>No data</p>
+    {% endif %}
+  {% endwith %}
+
+  <h2>for で展開</h2>
+  <ul>
+    {% for r in restaurants %}
+      <li>{{ r.id }} - {{ r }} <br>
+      住所：{{ r.address }}<br>
+      カテゴリ：
+      {% for c in r.categories.all %}
+      {{ c }}{% if not forloop.last %}, {% endif %}
+      {% empty %}
+        (カテゴリなし)
+      {% endfor %}<br>
+      キーワード：
+      {% for t in r.tags.all %}
+      {{ t }}{% if not forloop.last %}, {% endif %}
+      {% empty %}
+        (キーワードなし)
+      {% endfor %}<br>
+      </li>
+    {% empty %}
+      <li>No data</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

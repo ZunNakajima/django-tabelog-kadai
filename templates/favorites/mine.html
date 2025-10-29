@@ -1,0 +1,69 @@
+{# templates\favorites\mine.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}お気に入り一覧 | NagoyaMeshi{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <h2 class="h4 fw-bold mb-3">お気に入り店舗</h2>
+
+  {% if request.user.profile.is_paid_member %}
+  <div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for f in favorites %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          {% if f.restaurant.main_image %}
+            <img src="{{ f.restaurant.main_image.url }}"
+                class="card-img-top"
+                alt="{{ f.restaurant.name }}">
+          {% else %}
+            <img src="{% static 'restaurants/placeholder.png' %}"
+                class="card-img-top"
+                alt="{{ f.restaurant.name }}">
+          {% endif %}
+
+          <div class="card-body">
+            <h5 class="card-title">
+              <a href="{% url 'restaurants:detail' f.restaurant.id %}">
+                {{ f.restaurant.name }}
+              </a>
+            </h5>
+            <p class="card-text text-muted">{{ f.restaurant.address }}</p>
+          </div>
+
+          <div class="card-footer d-flex justify-content-between align-items-center">
+            <small class="text-muted">{{ f.created_at|date:"Y-m-d H:i" }}</small>
+            <!-- Ajax対応フォーム -->
+            <form method="post"
+                  action="{% url 'favorites:toggle' f.restaurant.id %}"
+                  class="favorite-toggle-form m-0">
+              {% csrf_token %}
+              <button type="submit"
+                      class="btn btn-sm btn-outline-danger">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>お気に入りはまだありません。</p>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="d-flex flex-column align-items-center justify-content-center py-5">
+      <div class="alert alert-warning text-center w-75 shadow-sm rounded-3">
+        <i class="fa-solid fa-lock me-2"></i>
+        この機能は<strong>有料会員限定</strong>です。  
+        <br class="d-none d-md-block">
+        マイページから登録して、より多くの機能をお楽しみください。
+      </div>
+      <a href="{% url 'accounts:profile_view' %}" class="btn btn-primary px-4 py-2 rounded-pill mt-2 shadow-sm">
+        <i class="fa-solid fa-crown me-1"></i> 有料会員になる（月額300円）
+      </a>
+    </div>
+  {% endif %}
+</div>
+<script src="{% static 'favorites.js' %}"></script>
+{% endblock %}

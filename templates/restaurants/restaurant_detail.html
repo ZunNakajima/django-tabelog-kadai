@@ -1,0 +1,284 @@
+{# templates/restaurants/restaurant_detail.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ r.name }} | NagoyaMeshi{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <nav class="mb-3">
+    <a href="javascript:history.back()" class="text-decoration-none">← 戻る</a>
+  </nav>
+
+  <div class="row g-4 align-items-start restaurant-hero">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100 overflow-hidden">
+        {% if r.main_image %}
+          <img src="{{ r.main_image.url }}" alt="{{ r.name }}" class="card-img-top">
+        {% else %}
+          <img src="{% static 'restaurants/placeholder.png' %}" alt="{{ r.name }}" class="card-img-top">
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-6 col-sticky">
+      <!-- 行動カード（stickyで視界に入りやすく） -->
+      
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h4 fw-bold mb-2 mt-0">{{ r.name }}</h2>
+
+            <!-- 予約CTA：最重要。視認性と押しやすさを最優先（full width / 大きめ） -->
+            <div class="d-grid gap-2 mb-2">
+              {% if request.user.is_authenticated and request.user.profile.is_paid_member %}
+                <a class="btn btn-primary btn-lg" href="{% url 'reservations:create' r.id %}">
+                  <i class="fa-regular fa-calendar-check me-1"></i> 予約する
+                </a>
+              {% elif request.user.is_authenticated %}
+                <a class="btn btn-outline-secondary btn-lg"
+                  href="{% url 'accounts:profile_view' %}"
+                  title="有料会員になると予約できます" data-bs-toggle="tooltip">
+                  <i class="fa-solid fa-lock me-1"></i> 予約する
+                  <span class="badge bg-secondary ms-1">有料会員限定</span>
+                </a>
+              {% else %}
+                <a class="btn btn-outline-primary btn-lg"
+                  href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+                  ログインして予約する
+                </a>
+              {% endif %}
+            </div>
+
+            <!-- セカンダリアクション（お気に入り）はCTAより下に、小さめで -->
+            {% if request.user.is_authenticated %}
+              {% if request.user.profile.is_paid_member %}
+                <form method="post"
+                      action="{% url 'favorites:toggle' r.id %}"
+                      class="favorite-form d-inline">
+                  {% csrf_token %}
+                  <button type="submit"
+                          class="btn btn-sm {% if is_favorited %}btn-outline-secondary{% else %}btn-outline-primary{% endif %}">
+                    {% if is_favorited %}
+                      <i class="fa-solid fa-heart"></i> お気に入り解除
+                    {% else %}
+                      <i class="fa-regular fa-heart"></i> お気に入り
+                    {% endif %}
+                  </button>
+                </form>
+              {% else %}
+                <a href="{% url 'accounts:profile_view' %}"
+                  class="btn btn-sm btn-outline-secondary d-inline"
+                  title="有料会員になるとお気に入り登録ができます" data-bs-toggle="tooltip">
+                  <i class="fa-solid fa-lock me-1"></i> お気に入り登録
+                </a>
+              {% endif %}
+            {% endif %}
+            <div id="favorite-message" class="mt-2 text-muted small"></div>
+
+            <!-- メタ情報（評価・住所など）はボタンの“下”に配置して情報の階層を明確に -->
+            <div class="mt-3">
+              <div class="mb-2">
+                {% if r.review_count > 0 %}
+                  <span class="text-primary">評価★{{ r.avg_rating }}</span>
+                  <small class="text-muted">（全 {{ r.review_count }} 件）</small>
+                {% else %}
+                  <small class="text-muted">レビューはまだありません</small>
+                {% endif %}
+              </div>
+              <p class="text-muted mb-2">{{ r.address }}</p>
+              <p class="mb-3">{{ r.description }}</p>
+
+              <!-- ▼ 追加：曜日ごとの営業時間 -->
+              <div class="mb-3">
+                <div class="fw-semibold mb-2">営業時間</div>
+                <div class="d-flex gap-2 overflow-auto pb-1 tabular-nums">
+                  {% for bh in bizhours %}
+                  <div class="border rounded-pill px-3 py-1 d-flex align-items-center
+                              {% if today_wd == bh.weekday %}bg-primary text-white{% else %}bg-body{% endif %}">
+                    <span class="me-2 fw-semibold">{{ bh.get_weekday_display }}</span>
+                    <span class="small">
+                      {% if bh.is_closed %}
+                        休
+                      {% else %}
+                        {{ bh.open_time|time:"H:i" }}〜{% if bh.close_time < bh.open_time %}翌{% endif %}{{ bh.close_time|time:"H:i" }}
+                      {% endif %}
+                    </span>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <span class="fw-semibold">カテゴリ:</span>
+                {% for c in r.categories.all %}
+                  <span class="badge bg-secondary me-1">{{ c.name }}</span>
+                {% empty %}-{% endfor %}
+              </div>
+
+              <div class="mb-2">
+                <span class="fw-semibold">タグ:</span>
+                {% for t in r.tags.all %}
+                  <span class="badge bg-primary-subtle text-primary-emphasis me-1">#{{ t.name }}</span>
+                {% empty %}-{% endfor %}
+              </div>
+
+              {% if r.phone %}
+                <div class="mb-1">電話: <a href="tel:{{ r.phone }}">{{ r.phone }}</a></div>
+              {% endif %}
+              {% if r.website %}
+                <div>Web: <a href="{{ r.website }}" target="_blank" rel="noopener">公式サイト</a></div>
+              {% endif %}
+            </div>
+          </div>
+        </div>  
+      
+    </div>
+
+  <hr class="my-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="h4 fw-bold mb-3">レビュー一覧</h3>
+    <!-- レビューの並び順を選択 -->
+    <form method="get" class="d-flex align-items-center">
+      <select name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="new"  {% if sort == 'new' %}selected{% endif %}>新着順</option>
+        <option value="high" {% if sort == 'high' %}selected{% endif %}>評価が高い順</option>
+        <option value="low"  {% if sort == 'low' %}selected{% endif %}>評価が低い順</option>
+        <option value="like" {% if sort == 'like' %}selected{% endif %}>いいねが多い順</option>
+      </select>
+    </form>
+
+    {#「レビューを書く」ボタンを配置。#}
+    {# ログインしてない場合は「ログインしてレビューを書くボタン」を配置 #}
+    {# 無料会員の場合は「有料会員限定」を配置 #}
+    {% if can_write_review %}
+      {% if request.user.profile.is_paid_member %}
+        <!-- 有料会員：通常の投稿ボタン -->
+        <a class="btn btn-sm btn-primary" href="{% url 'reviews:review_create' restaurant_id=r.id %}">
+          レビューを書く
+        </a>
+      {% else %}
+        <!-- 無料会員：マイページへの誘導 -->
+        <a class="btn btn-sm btn-outline-secondary"
+          href="{% url 'accounts:profile_view' %}"
+          title="有料会員になるとレビュー投稿ができます"
+          data-bs-toggle="tooltip">
+          <i class="fa-solid fa-lock me-1"></i> レビューを書く
+          <span class="badge bg-secondary ms-1">有料会員限定</span>
+        </a>
+      {% endif %}
+    {% elif not request.user.is_authenticated %}
+      <!-- 未ログイン -->
+      <a class="btn btn-sm btn-outline-primary"
+        href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+        ログインしてレビューを書く
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="list-group">
+    {% for review in reviews %}
+      <div class="list-group-item">
+        <!-- 評価 -->
+        <h5 class="mb-2 text-primary">★{{ review.rating }} / 5</h5>
+
+        <!-- タイトル -->
+        <p class="fs-5 fw-semibold mb-1 text-dark">{{ review.title }}</p>
+
+        <!-- 本文 -->
+        <p class="mb-2 text-secondary">{{ review.body }}</p>
+
+        <!-- 投稿者情報 -->
+        <small class="text-muted">
+          投稿者: {{ review.user.username }} | {{ review.created_at|date:"Y-m-d" }}
+          
+          {#いいね機能、通報機能#}
+          {% if request.user.is_authenticated %}
+            · <button
+                type="button"
+                class="btn btn-link p-0 js-like-btn"
+                data-like-url="{% url 'reviews:review_like' pk=review.id %}"
+                data-review-id="{{ review.id }}"
+              >
+                👍 いいね (<span id="like-count-{{ review.id }}">{{ review.like_count }}</span>)
+              </button>
+            · <button
+                type="button"
+                class="btn btn-link p-0 js-report-btn"
+                data-report-url="{% url 'reviews:review_report' pk=review.id %}"
+                data-review-id="{{ review.id }}"
+              >
+                🚩 通報 (<span id="report-count-{{ review.id }}">{{ review.report_count }}</span>)
+              </button>
+          {% else %}
+            {# · <a href="{% url 'login' %}?next={{ request.path }}">ログインして操作</a> #}
+          {% endif %}
+          
+          {% if request.user.is_authenticated and request.user.id == review.user_id %}
+            · <a href="{% url 'reviews:review_edit' pk=review.id %}">編集</a>
+            · <a href="{% url 'reviews:review_delete' pk=review.id %}">削除</a>
+          {% endif %}
+        </small>
+      </div>
+    {% empty %}
+      <p>まだレビューはありません。</p>
+    {% endfor %}
+  </div>
+
+  <!-- レビューのページネーション -->
+  <nav class="mt-3" aria-label="レビューのページャ">
+    <ul class="pagination pagination-sm">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?sort={{ sort }}&page={{ page_obj.previous_page_number }}">前へ</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">前へ</span></li>
+      {% endif %}
+
+      <li class="page-item disabled">
+        <span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span>
+      </li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?sort={{ sort }}&page={{ page_obj.next_page_number }}">次へ</a>
+        </li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">次へ</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+</div>
+
+<!-- モバイル専用 予約CTA（固定表示） -->
+<div class="d-md-none fixed-bottom bg-white border-top p-2">
+  <div class="container">
+    {% if request.user.is_authenticated and request.user.profile.is_paid_member %}
+      <a class="btn btn-primary btn-lg w-100" href="{% url 'reservations:create' r.id %}">
+        <i class="fa-regular fa-calendar-check me-1"></i> 今すぐ予約
+      </a>
+    {% elif request.user.is_authenticated %}
+      <a class="btn btn-outline-secondary btn-lg w-100" href="{% url 'accounts:profile_view' %}">
+        <i class="fa-solid fa-lock me-1"></i> 有料会員で予約
+      </a>
+    {% else %}
+      <a class="btn btn-outline-primary btn-lg w-100"
+        href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">
+        ログインして予約
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<script src="{% static 'reviews.js' %}"></script>
+<script src="{% static 'favorites.js' %}"></script>
+{#tooltipの初期化#}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      .forEach(el => new bootstrap.Tooltip(el));
+  });
+</script>
+
+{% endblock %}

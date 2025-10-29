@@ -1,0 +1,70 @@
+{# templates\accounts\signup.html #}
+{% extends "base.html" %}
+{% load static %}
+{% load form_extras %}
+
+{% block title %}会員登録 | NagoyaMeshi{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 550px;">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h1 class="h4 fw-bold text-center mb-4">会員登録</h1>
+
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          入力内容に誤りがあります。修正して再度お試しください。
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label">ユーザー名</label>
+          {{ form.username|add_class:"form-control" }}
+          {% if form.username.errors %}
+            <div class="invalid-feedback d-block">{{ form.username.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.email.id_for_label }}" class="form-label">メールアドレス</label>
+          {{ form.email|add_class:"form-control" }}
+          {% if form.email.errors %}
+            <div class="invalid-feedback d-block">{{ form.email.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">パスワード</label>
+          {{ form.password1|add_class:"form-control" }}
+          <div class="form-text">
+            8文字以上で英数字を含めてください。
+          </div>
+          {% if form.password1.errors %}
+            <div class="invalid-feedback d-block">{{ form.password1.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">パスワード（確認）</label>
+          {{ form.password2|add_class:"form-control" }}
+          {% if form.password2.errors %}
+            <div class="invalid-feedback d-block">{{ form.password2.errors.0 }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2">登録する</button>
+      </form>
+
+      <hr class="my-4">
+      <div class="text-center">
+        <p class="small text-muted mb-1">すでにアカウントをお持ちの方</p>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">
+          ログインはこちら
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
