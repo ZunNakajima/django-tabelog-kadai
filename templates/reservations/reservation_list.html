@@ -26,7 +26,7 @@
       {% for r in page_obj %}
         {% ifchanged r.is_future %}
           <h3 class="h6 text-muted mt-2 mb-1">
-            {% if r.is_future %}これからの予約{% else %}過去の予約{% endif %}
+            {% if r.is_future %}これからの予約{% else %}過去の予約  {% endif %}
           </h3>
         {% endifchanged %}
 

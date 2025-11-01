@@ -179,7 +179,7 @@ body {
 
 /* セクション間の余白 */
 .search-section {
-  margin-bottom: 32px; /* 領域ごとの余白 */
+  margin-bottom: 24px; /* 領域ごとの余白 */
 }
 
 /*店舗一覧*/
@@ -187,6 +187,8 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
+  /* カード群とフォームの余白調整 */
+  margin-bottom: 40px;
 }
 
 .card {
@@ -307,12 +309,18 @@ body {
   pointer-events: auto;
 }
 
+/* 予約フォーム用 */
 /* 予約フォームの幅を控えめに */
 .reservation-form-narrow { max-width: 420px; }  /* お好みで 360〜480px 程度に調整可 */
 
 /* 予約一覧の小さな調整 */
 .reservation-list .card { border-radius: 14px; }
 .reservation-list .card + .card { margin-top: 12px; }
+
+/* 予約フォームのメモ欄の高さを確保 */
+textarea#id_memo.form-control {
+  min-height: 100px;
+}
 
   /* 店舗詳細：右カラムをstickyにする（md以上） */
 @media (min-width: 768px) {
@@ -331,7 +339,7 @@ body {
 /*■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■*/
 /*■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■*/
 
-/* スマホ用ナビゲーション（ハンバーガー対応） */
+/* スマホ用 */
 @media (max-width: 768px) {
 
   /* ハンバーガーボタンの表示 */
@@ -398,6 +406,17 @@ body {
   body.nav-open {
     overflow: hidden;
   }
+
+  /* ボタンの横幅を統一（スマホ時） */
+  form button[type="submit"] {width: 100%;}
+}
+
+/* --- 画面幅がさらに狭くなった場合 --- */
+@media (max-width: 576px) {
+  .search-heading { font-size: 1.2rem; }
+  .btn { font-size: 1rem; }
+  .search-form .btn { width: 100%; } /* ボタンを全幅にして押しやすく */
+  .page-title { font-size: 1.4rem; margin: 12px 0 24px; }
 }
 
 /*デバック用*/
