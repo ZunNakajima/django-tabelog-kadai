@@ -1,4 +1,5 @@
 {# templates\reservations\reservation_form.html #}
+{# レスポンシブルデザイン対応済み #}
 {% extends "base.html" %}
 {% block content %}
 <div class="container my-4">
@@ -8,30 +9,32 @@
   <!-- ▼ 追加：曜日ごとの営業時間テーブル -->
   <div class="mb-4">
     <h5 class="mb-2">曜日ごとの営業時間</h5>
-    <table class="table table-sm align-middle w-auto">
-      <thead>
-        <tr>
-          <th class="px-3">曜日</th>
-          <th class="px-3">営業時間</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for bh in bizhours %}
+    <div class="mb-4 table-responsive">
+      <table class="table table-sm align-middle w-auto">
+        <thead>
           <tr>
-            <td class="px-3">{{ bh.get_weekday_display }}</td>
-            <td class="px-3">
-              {% if bh.is_closed %}
-                定休日
-              {% else %}
-                {{ bh.open_time|time:"H:i" }}〜{% if bh.close_time < bh.open_time %}翌{% endif %}{{ bh.close_time|time:"H:i" }}
-              {% endif %}
-            </td>
+            <th class="px-3">曜日</th>
+            <th class="px-3">営業時間</th>
           </tr>
-        {% empty %}
-          <tr><td colspan="2" class="text-muted">営業時間の登録がありません。</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for bh in bizhours %}
+            <tr>
+              <td class="px-3">{{ bh.get_weekday_display }}</td>
+              <td class="px-3">
+                {% if bh.is_closed %}
+                  定休日
+                {% else %}
+                  {{ bh.open_time|time:"H:i" }}〜{% if bh.close_time < bh.open_time %}翌{% endif %}{{ bh.close_time|time:"H:i" }}
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="text-muted">営業時間の登録がありません。</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <!-- 予約フォーム -->

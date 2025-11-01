@@ -27,7 +27,11 @@ class ReservationForm(forms.ModelForm):
         }
         widgets = {
             "party_size": forms.NumberInput(attrs={"min": 1, "class": "form-control"}),
-            "memo": forms.TextInput(attrs={"class": "form-control"}),
+            "memo": forms.Textarea(attrs={
+                "rows": 4,
+                "class": "form-control",
+                "placeholder": "ご要望などを入力できます（任意）",
+            }),
         }
 
     def __init__(self, *args, **kwargs):
