@@ -15,6 +15,7 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 from django.urls import reverse_lazy
+import dj_database_url  #HerokuのDATABASE_URLを使うため
 
 load_dotenv()  # Load environment variables from .env file
 
@@ -26,12 +27,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5r#h@543ixqm4h6vs_*hj80ji4!jgn#nvcied1togm=qa_m=@x'
+# ============================================================
+# セキュリティ設定
+# ============================================================
+# Herokuでは環境変数から読み込むように変更
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-temp-key')
+# SECRET_KEY = 'django-insecure-5r#h@543ixqm4h6vs_*hj80ji4!jgn#nvcied1togm=qa_m=@x'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# 本番はDEBUGをFalseにする
+DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+# DEBUG = True
 
-ALLOWED_HOSTS = []
+
+HEROKU_APP_NAME = os.environ.get('HEROKU_APP_NAME')
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    f'{HEROKU_APP_NAME}.herokuapp.com' if HEROKU_APP_NAME else ''
+]
+# ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -53,6 +68,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Heroku用・静的ファイル配信
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -86,20 +102,22 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        # 'ENGINE': 'django.db.backends.sqlite3',
-        # 'NAME': BASE_DIR / 'db.sqlite3',
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DB_DATABASE'),
-        'USER': os.environ.get('DB_USERNAME'),
-        'PASSWORD': os.environ.get('DB_PASSWORD'),
-        'HOST': os.environ.get('DB_HOST'),
-        'PORT': os.environ.get('DB_PORT'),
+# HerokuのDATABASE_URLがある場合はPostgresを使用、なければMySQLを使用
+if 'DATABASE_URL' in os.environ:
+    DATABASES = {
+        'default': dj_database_url.config(conn_max_age=600, ssl_require=True)
     }
-}
-
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DB_DATABASE'),
+            'USER': os.environ.get('DB_USERNAME'),
+            'PASSWORD': os.environ.get('DB_PASSWORD'),
+            'HOST': os.environ.get('DB_HOST'),
+            'PORT': os.environ.get('DB_PORT'),
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
@@ -139,7 +157,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]  # プロジェクト共通のstatic
-
+STATIC_ROOT = BASE_DIR / "staticfiles"  # Heroku用
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'  # Heroku用
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
