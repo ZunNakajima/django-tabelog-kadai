@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # セキュリティ設定
 # ============================================================
 # Herokuでは環境変数から読み込むように変更
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-temp-key')
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-secret")
 # SECRET_KEY = 'django-insecure-5r#h@543ixqm4h6vs_*hj80ji4!jgn#nvcied1togm=qa_m=@x'
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -41,15 +41,13 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
 
 APP_NAME = os.environ.get('APP_NAME')
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-if APP_NAME:
-    ALLOWED_HOSTS.append(f"{APP_NAME}.herokuapp.com")
+
+# Herokuのすべてのサブドメインを許可（ワイルドカード）
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".herokuapp.com"]
 # ALLOWED_HOSTS = []
 
-# CSRF は本番URLを信頼先に
-CSRF_TRUSTED_ORIGINS = []
-if APP_NAME:
-    CSRF_TRUSTED_ORIGINS.append(f"https://{APP_NAME}.herokuapp.com")
+# Django 4.2以降はCSRFにも明示的にワイルドカード指定可能
+CSRF_TRUSTED_ORIGINS = ["https://*.herokuapp.com"]
 
 # Application definition
 
