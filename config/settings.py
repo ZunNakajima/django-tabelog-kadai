@@ -36,18 +36,20 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-temp-key')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # 本番はDEBUGをFalseにする
-DEBUG = os.environ.get('DEBUG', 'False') == 'True'
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 # DEBUG = True
 
 
-HEROKU_APP_NAME = os.environ.get('HEROKU_APP_NAME')
-ALLOWED_HOSTS = [
-    '127.0.0.1',
-    'localhost',
-    f'{HEROKU_APP_NAME}.herokuapp.com' if HEROKU_APP_NAME else ''
-]
+APP_NAME = os.environ.get('APP_NAME')
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+if APP_NAME:
+    ALLOWED_HOSTS.append(f"{APP_NAME}.herokuapp.com")
 # ALLOWED_HOSTS = []
 
+# CSRF は本番URLを信頼先に
+CSRF_TRUSTED_ORIGINS = []
+if APP_NAME:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{APP_NAME}.herokuapp.com")
 
 # Application definition
 
