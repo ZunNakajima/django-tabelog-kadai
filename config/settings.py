@@ -188,3 +188,40 @@ if 'CLOUDINARY_URL' in os.environ:
     ]
 
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+# ===== 500エラーの詳細を Heroku logs に出す =====
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{levelname}] {asctime} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+        },
+    },
+    "loggers": {
+        # ここが重要：リクエスト中に発生した未処理例外（=500）のTracebackを必ず出力
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+        # ついでにDjango全体ログもINFOで出す（不要なら削ってOK）
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+        },
+        # runserver系（本番の gunicorn でも拾えることが多い）
+        "django.server": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
